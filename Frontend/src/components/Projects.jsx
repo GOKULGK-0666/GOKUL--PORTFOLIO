@@ -5,12 +5,12 @@ import {
   ArrowUpRight,
   ExternalLink,
   Github,
-  RotateCcw,
-  RotateCw,
+  Pause,
+  Play,
 } from 'lucide-react'
 
 const projects = [
-   {
+  {
     number: '01',
     title: 'CyberIntel',
     type: 'AI-Powered Full-Stack Cybersecurity Platform',
@@ -27,7 +27,6 @@ const projects = [
     video: `${import.meta.env.BASE_URL}assets/project-videos/cyberintel.mp4`,
     sourceCode: 'https://github.com/GOKULGK-0666/Cyber-Intel.git',
   },
- 
   {
     number: '02',
     title: 'E-commerce Website',
@@ -56,10 +55,9 @@ const projects = [
     video: `${import.meta.env.BASE_URL}assets/project-videos/weather-app.mp4`,
     sourceCode: 'https://github.com/GOKULGK-0666/Weather-App.git',
   },
-  
 ]
 
-function ProjectPreview({ project, isActive, isPlaying, reducedMotion }) {
+function ProjectPreview({ project, isPlaying, reducedMotion }) {
   const videoRef = useRef(null)
   const [unavailable, setUnavailable] = useState(false)
 
@@ -82,12 +80,12 @@ function ProjectPreview({ project, isActive, isPlaying, reducedMotion }) {
       ref={videoRef}
       className="project-carousel-preview-video"
       src={project.video}
-      autoPlay={isActive && isPlaying && !reducedMotion}
+      autoPlay={isPlaying && !reducedMotion}
       loop
       muted
       playsInline
-      controls={isActive && reducedMotion}
-      preload={isActive ? 'metadata' : 'none'}
+      controls={isPlaying && reducedMotion}
+      preload={isPlaying ? 'metadata' : 'none'}
       aria-label={`${project.title} project preview`}
       onError={(event) => {
         if (event.currentTarget.error?.code !== 1) setUnavailable(true)
@@ -96,196 +94,10 @@ function ProjectPreview({ project, isActive, isPlaying, reducedMotion }) {
   )
 }
 
-function CarouselCard({ project, position, isFlipped, onFlip, onSelect, reducedMotion }) {
-  const frontFaceRef = useRef(null)
-  const flipBackRef = useRef(null)
-  const previousFlipState = useRef(isFlipped)
-  const touchStartRef = useRef(null)
-  const suppressClickRef = useRef(false)
-  const isActive = position === 'active'
-  const isSide = position === 'previous' || position === 'next'
-  const showCard = isActive || isSide
-
-  const handlePointerDown = (event) => {
-    if (event.pointerType === 'touch') {
-      touchStartRef.current = { x: event.clientX, y: event.clientY }
-    }
-  }
-
-  const handlePointerUp = (event) => {
-    const start = touchStartRef.current
-    touchStartRef.current = null
-    if (event.pointerType !== 'touch' || !start) return
-
-    const moved = Math.hypot(event.clientX - start.x, event.clientY - start.y)
-    if (moved > 12) return
-
-    event.preventDefault()
-    suppressClickRef.current = true
-    window.setTimeout(() => {
-      suppressClickRef.current = false
-    }, 500)
-    onFlip()
-  }
-
-  const handleFrontClick = () => {
-    if (suppressClickRef.current) {
-      suppressClickRef.current = false
-      return
-    }
-    onFlip()
-  }
-
-  useEffect(() => {
-    if (previousFlipState.current !== isFlipped) {
-      if (isFlipped) flipBackRef.current?.focus()
-      else frontFaceRef.current?.focus()
-      previousFlipState.current = isFlipped
-    }
-  }, [isFlipped])
-
-  return (
-    <article
-      className={`project-carousel-item project-carousel-item-${position}`}
-      aria-hidden={!showCard}
-      data-project={project.number}
-    >
-      {isActive ? (
-        <div className={`project-flip-card${isFlipped ? ' is-flipped' : ''}`}>
-          <div className="project-flip-inner">
-            <section
-              className="project-card-face project-card-front"
-              ref={frontFaceRef}
-              aria-hidden={isFlipped}
-              aria-label={`Flip ${project.title} card to explore project details`}
-              role="button"
-              tabIndex={isFlipped ? -1 : 0}
-              onClick={handleFrontClick}
-              onPointerDown={handlePointerDown}
-              onPointerUp={handlePointerUp}
-              onPointerCancel={() => {
-                touchStartRef.current = null
-              }}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault()
-                  onFlip()
-                }
-              }}
-            >
-              <div className="project-card-media">
-                <ProjectPreview
-                  project={project}
-                  isActive
-                  isPlaying={!isFlipped}
-                  reducedMotion={reducedMotion}
-                />
-                <span className="project-card-number">PROJECT {project.number}</span>
-              </div>
-              <div className="project-front-copy">
-                <span className="project-carousel-category">{project.type}</span>
-                <h3>{project.title}</h3>
-                <span className="project-flip-prompt" aria-hidden="true">
-                  <RotateCw size={15} aria-hidden="true" />
-                  <span>Tap to explore</span>
-                </span>
-              </div>
-            </section>
-
-            <section className="project-card-face project-card-back" aria-hidden={!isFlipped}>
-              <div className="project-back-topline">
-                <span>PROJECT {project.number} / DETAILS</span>
-                <button
-                  className="project-flip-back"
-                  ref={flipBackRef}
-                  type="button"
-                  tabIndex={isFlipped ? 0 : -1}
-                  onClick={onFlip}
-                  aria-label={`Flip back to ${project.title} preview`}
-                >
-                  <RotateCcw size={17} aria-hidden="true" />
-                  <span>Back</span>
-                </button>
-              </div>
-              <div className="project-back-content">
-                <span className="project-carousel-category">{project.type}</span>
-                <h3>{project.title}</h3>
-                <p>{project.description}</p>
-
-                <h4>Technologies</h4>
-                {project.tags.length > 0 ? (
-                  <div className="project-carousel-tags">
-                    {project.tags.map((tag, index) => (
-                      <span key={`${tag}-${isFlipped}`} style={{ '--badge-index': index }}>{tag}</span>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="project-unavailable-note">Technology details are not listed on the existing portfolio.</p>
-                )}
-
-                <h4>Key features</h4>
-                {project.features.length > 0 ? (
-                  <ul className="project-feature-list">
-                    {project.features.map((feature) => <li key={feature}>{feature}</li>)}
-                  </ul>
-                ) : (
-                  <p className="project-unavailable-note">Feature details are not listed on the existing portfolio.</p>
-                )}
-
-                {project.role && (
-                  <>
-                    <h4>Contribution</h4>
-                    <p>{project.role}</p>
-                  </>
-                )}
-              </div>
-              <div className="project-back-actions">
-                {project.demo ? (
-                  <a className="project-demo-link" href={project.demo} target="_blank" rel="noreferrer" tabIndex={isFlipped ? 0 : -1}>
-                    Live Demo <ExternalLink size={14} aria-hidden="true" />
-                  </a>
-                ) : (
-                  <span className="project-unavailable-action" aria-label="Live demo unavailable">Live Demo unavailable</span>
-                )}
-                {project.sourceCode ? (
-                  <a className="project-source-link" href={project.sourceCode} target="_blank" rel="noreferrer" tabIndex={isFlipped ? 0 : -1}>
-                    <Github size={15} aria-hidden="true" /> Source Code <ArrowUpRight size={14} aria-hidden="true" />
-                  </a>
-                ) : (
-                  <span className="project-unavailable-action" aria-label="Source code unavailable">Source Code unavailable</span>
-                )}
-              </div>
-            </section>
-          </div>
-        </div>
-      ) : (
-        <button
-          className="project-side-preview"
-          type="button"
-          onClick={onSelect}
-          aria-label={`Show project ${project.number}: ${project.title}`}
-          tabIndex={showCard ? 0 : -1}
-        >
-          <div className="project-card-media">
-            <ProjectPreview
-              project={project}
-              isActive={false}
-              isPlaying={false}
-              reducedMotion={reducedMotion}
-            />
-            <span className="project-card-number">PROJECT {project.number}</span>
-          </div>
-          <span className="project-side-title">{project.title}</span>
-          <span className="project-side-category">{project.type}</span>
-        </button>
-      )}
-    </article>
-  )
-}
-
 function Projects() {
   const [activeIndex, setActiveIndex] = useState(0)
-  const [isFlipped, setIsFlipped] = useState(false)
+  const [previewOpen, setPreviewOpen] = useState(false)
+  const [detailsOpen, setDetailsOpen] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(false)
 
   useEffect(() => {
@@ -298,7 +110,7 @@ function Projects() {
 
   const selectProject = (index) => {
     setActiveIndex((index + projects.length) % projects.length)
-    setIsFlipped(false)
+    setDetailsOpen(false)
   }
 
   const navigate = (direction) => selectProject(activeIndex + direction)
@@ -318,17 +130,16 @@ function Projects() {
 
   return (
     <section
-      className="work section project-launch-section project-carousel-section"
+      className="work section project-launch-section project-carousel-section project-dashboard-section"
       id="work"
       onKeyDown={handleKeyDown}
-      aria-roledescription="carousel"
       aria-label="Selected projects"
     >
       <div className="project-carousel-heading">
         <div>
           <div className="section-label">SELECTED WORKS / 2026</div>
           <h2>Projects <span>in focus.</span></h2>
-          <p>A closer look at selected work, the tools behind it, and the details that bring each idea to life.</p>
+          <p>Select a project, explore its stack, and launch the live preview.</p>
         </div>
         <div className="project-carousel-count" aria-live="polite" aria-atomic="true">
           <span>{String(activeIndex + 1).padStart(2, '0')}</span>
@@ -336,66 +147,167 @@ function Projects() {
         </div>
       </div>
 
-      <div className="project-carousel-stage">
-        <div className="project-carousel-cards" aria-live="polite" aria-atomic="false">
-          {projects.map((project, index) => {
-            const offset = (index - activeIndex + projects.length) % projects.length
-            const wrappedOffset = offset > projects.length / 2 ? offset - projects.length : offset
-            const position = wrappedOffset === 0
-              ? 'active'
-              : wrappedOffset === -1
-                ? 'previous'
-                : wrappedOffset === 1
-                  ? 'next'
-                  : 'hidden'
-
-            return (
-              <CarouselCard
+      <div className="project-dashboard">
+        <aside className="project-dashboard-index">
+          <div className="project-dashboard-index-heading">
+            <span>PROJECT DATABASE</span>
+            <span>{String(projects.length).padStart(2, '0')} ITEMS</span>
+          </div>
+          <nav className="project-dashboard-project-list" aria-label="Choose a project">
+            {projects.map((project, index) => (
+              <button
                 key={project.number}
-                project={project}
-                position={position}
-                isFlipped={isFlipped && position === 'active'}
-                onFlip={() => setIsFlipped((flipped) => !flipped)}
-                onSelect={() => selectProject(index)}
+                className={`project-dashboard-project${index === activeIndex ? ' is-active' : ''}`}
+                type="button"
+                aria-label={`Show project ${project.number}: ${project.title}`}
+                aria-current={index === activeIndex ? 'true' : undefined}
+                onClick={() => selectProject(index)}
+              >
+                <span className="project-dashboard-project-number">{project.number}</span>
+                <span className="project-dashboard-project-copy">
+                  <strong>{project.title}</strong>
+                  <small>{project.type}</small>
+                </span>
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </button>
+            ))}
+          </nav>
+          <div className="project-dashboard-index-status">
+            <span className="project-dashboard-status-light" />
+            ALL SYSTEMS OPERATIONAL
+          </div>
+        </aside>
+
+        <div className="project-dashboard-workspace">
+          <div className="project-dashboard-toolbar">
+            <span>PORTFOLIO SYSTEM / PROJECT {activeProject.number}</span>
+            <div className="project-dashboard-toolbar-actions">
+              <button type="button" aria-label="Previous project" onClick={() => navigate(-1)}>
+                <ArrowLeft size={15} aria-hidden="true" />
+              </button>
+              <span
+                className={`project-dashboard-status${previewOpen ? ' is-active' : ''}`}
+                aria-live="polite"
+              >
+                <span className="project-dashboard-status-light" />
+                {previewOpen ? 'PREVIEW ONLINE' : 'SYSTEM STANDBY'}
+              </span>
+              <button type="button" aria-label="Next project" onClick={() => navigate(1)}>
+                <ArrowRight size={15} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          <div className="project-dashboard-display" id="project-dashboard-display">
+            <div className="project-dashboard-display-grid" aria-hidden="true" />
+            <div className="project-dashboard-display-heading">
+              <span>LIVE PROJECT FEED</span>
+              <span>{activeProject.number} / {String(projects.length).padStart(2, '0')}</span>
+            </div>
+            <div className="project-dashboard-feed" aria-hidden={!previewOpen}>
+              <ProjectPreview
+                key={activeProject.video}
+                project={activeProject}
+                isPlaying={previewOpen}
                 reducedMotion={reducedMotion}
               />
-            )
-          })}
-        </div>
+              {previewOpen && (
+                <span className="project-dashboard-feed-title">{activeProject.title}</span>
+              )}
+            </div>
+            {!previewOpen && (
+              <div className="project-dashboard-placeholder">
+                <span>FEED // READY TO INITIALIZE</span>
+                <strong>{activeProject.title}</strong>
+                <small>{activeProject.type}</small>
+              </div>
+            )}
+            <div className="project-dashboard-display-footer" aria-hidden="true">
+              <span>GOKUL S / PORTFOLIO</span>
+              <span>SECURE PREVIEW · MUTED</span>
+            </div>
+          </div>
 
-        <button
-          className="project-carousel-arrow project-carousel-arrow-previous"
-          type="button"
-          aria-label="Previous project"
-          onClick={() => navigate(-1)}
-        >
-          <ArrowLeft size={19} aria-hidden="true" />
-        </button>
-        <button
-          className="project-carousel-arrow project-carousel-arrow-next"
-          type="button"
-          aria-label="Next project"
-          onClick={() => navigate(1)}
-        >
-          <ArrowRight size={19} aria-hidden="true" />
-        </button>
-      </div>
-
-      <div className="project-carousel-footer">
-        <span className="project-carousel-current" aria-live="polite">{activeProject.title}</span>
-        <div className="project-carousel-pagination" aria-label="Choose a project">
-          {projects.map((project, index) => (
+          <div className="project-dashboard-launch-row">
             <button
-              key={project.number}
-              className={index === activeIndex ? 'is-active' : ''}
+              className="project-dashboard-launch"
               type="button"
-              aria-label={`Show project ${index + 1}: ${project.title}`}
-              aria-current={index === activeIndex ? 'true' : undefined}
-              onClick={() => selectProject(index)}
-            />
-          ))}
+              aria-pressed={previewOpen}
+              aria-controls="project-dashboard-display"
+              onClick={() => setPreviewOpen((open) => !open)}
+            >
+              {previewOpen
+                ? <Pause size={15} aria-hidden="true" />
+                : <Play size={15} aria-hidden="true" />}
+              {previewOpen ? 'Stop preview' : 'Launch preview'}
+            </button>
+            <span>Muted preview · loops automatically</span>
+          </div>
         </div>
+
+        <aside className="project-dashboard-info">
+          <div className="project-dashboard-info-label">
+            <span>PROJECT / {activeProject.number}</span>
+            <span>OVERVIEW</span>
+          </div>
+          <h3>{activeProject.title}</h3>
+          <p>{activeProject.description}</p>
+          <div className="project-dashboard-tech-label">TECH STACK</div>
+          <div className="project-dashboard-tags">
+            {activeProject.tags.map((tag) => <span key={tag}>{tag}</span>)}
+          </div>
+          <button
+            className="project-dashboard-details-toggle"
+            type="button"
+            aria-expanded={detailsOpen}
+            aria-controls="project-dashboard-details"
+            onClick={() => setDetailsOpen((open) => !open)}
+          >
+            {detailsOpen ? 'Hide project details' : 'View project details'}
+            <ArrowUpRight size={15} aria-hidden="true" />
+          </button>
+        </aside>
       </div>
+
+      <article
+        className="project-dashboard-details"
+        id="project-dashboard-details"
+        hidden={!detailsOpen}
+      >
+        <div className="project-dashboard-details-heading">
+          <span>TECHNICAL SPECIFICATION / {activeProject.number}</span>
+          <h3>{activeProject.title}</h3>
+        </div>
+        <div className="project-dashboard-details-content">
+          <p className="project-carousel-category">{activeProject.type}</p>
+          <p>{activeProject.description}</p>
+          <h4>Key features</h4>
+          <ul className="project-feature-list">
+            {activeProject.features.map((feature) => <li key={feature}>{feature}</li>)}
+          </ul>
+          {activeProject.role && (
+            <>
+              <h4>Contribution</h4>
+              <p>{activeProject.role}</p>
+            </>
+          )}
+          <div className="project-dashboard-actions">
+            {activeProject.demo ? (
+              <a href={activeProject.demo} target="_blank" rel="noreferrer">
+                Live Demo <ExternalLink size={14} aria-hidden="true" />
+              </a>
+            ) : (
+              <span>Live demo unavailable</span>
+            )}
+            {activeProject.sourceCode && (
+              <a href={activeProject.sourceCode} target="_blank" rel="noreferrer">
+                <Github size={15} aria-hidden="true" /> Source Code
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+            )}
+          </div>
+        </div>
+      </article>
     </section>
   )
 }

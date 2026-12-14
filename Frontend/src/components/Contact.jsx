@@ -3,20 +3,44 @@ import { ArrowUpRight, Send } from 'lucide-react'
 import { gmailComposeUrl } from '../utils/gmail'
 
 export default function Contact() {
-  const [isOpeningGmail, setIsOpeningGmail] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submissionMessage, setSubmissionMessage] = useState('')
+  const [submissionFailed, setSubmissionFailed] = useState(false)
   const [form, setForm] = useState({ name: '', email: '', message: '' })
 
-  const submitContact = (event) => {
+  const submitContact = async (event) => {
     event.preventDefault()
-    setIsOpeningGmail(true)
+    setIsSubmitting(true)
+    setSubmissionMessage('')
+    setSubmissionFailed(false)
 
-    const subject = `Portfolio enquiry from ${form.name}`
-    const body = `Name: ${form.name}\nEmail: ${form.email}\n\n${form.message}`
-    window.location.assign(gmailComposeUrl(subject, body))
+    try {
+      const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '')
+      const response = await fetch(`${apiBaseUrl}/api/contact`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      })
+      const result = await response.json()
+
+      if (!response.ok) {
+        throw new Error(result.message || 'Unable to send your message right now.')
+      }
+
+      setSubmissionMessage(result.message)
+      setForm({ name: '', email: '', message: '' })
+    } catch (error) {
+      setSubmissionMessage(error.message || 'Unable to send your message right now.')
+      setSubmissionFailed(true)
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const updateFormField = (event) => {
     const { name, value } = event.target
+    setSubmissionMessage('')
+    setSubmissionFailed(false)
     setForm((currentForm) => ({ ...currentForm, [name]: value }))
   }
 
@@ -77,13 +101,22 @@ export default function Contact() {
             placeholder="A few words about your project..."
           />
         </label>
-        <button className="button button-dark" type="submit" disabled={isOpeningGmail}>
-          {isOpeningGmail ? 'Opening Gmail…' : (
+        <button className="button button-dark" type="submit" disabled={isSubmitting}>
+          {isSubmitting ? 'Sending…' : (
             <>
               <Send size={16} /> Send message
             </>
           )}
         </button>
+        {submissionMessage && (
+          <p
+            className={`contact-form-status${submissionFailed ? ' is-error' : ''}`}
+            role="status"
+            aria-live="polite"
+          >
+            {submissionMessage}
+          </p>
+        )}
       </form>
     </section>
   )

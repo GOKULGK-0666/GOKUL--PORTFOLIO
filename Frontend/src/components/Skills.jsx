@@ -8,6 +8,7 @@ import {
   Server,
   Wrench,
 } from 'lucide-react'
+import RunningLetters from './RunningLetters'
 
 const categories = [
   {
@@ -110,14 +111,22 @@ export default function Skills() {
                 ↗
               </span>
               <div className="arsenal-items" id={`category-panel-${index}`} role="tabpanel">
-                {category.items.map(([itemName, detail]) => (
-                  <span className="arsenal-item" key={itemName}>
+                {category.items.map(([itemName, detail], itemIndex) => (
+                  <span
+                    className="arsenal-item"
+                    key={itemName}
+                    style={{ '--skill-index': itemIndex }}
+                  >
                     <span className="arsenal-item-icon">
                       {itemName === 'React.js' ? <Braces size={14} /> : <Layers size={14} />}
                     </span>
                     <span>
-                      <b>{itemName}</b>
-                      <small>{detail}</small>
+                      <b>
+                        <RunningLetters text={itemName} />
+                      </b>
+                      <small>
+                        <RunningLetters text={detail} stage={1} />
+                      </small>
                     </span>
                   </span>
                 ))}

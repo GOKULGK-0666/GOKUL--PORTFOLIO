@@ -147,8 +147,7 @@ function CertificateArtwork({ certificate, className = '', eager = false, thumbn
 
 export default function Certificates() {
   const [selected, setSelected] = useState(0)
-  const [activeAchievement, setActiveAchievement] = useState(0)
-  const [expandedAchievement, setExpandedAchievement] = useState(0)
+  const [expandedAchievement, setExpandedAchievement] = useState(-1)
   const [modalOpen, setModalOpen] = useState(false)
   const [zoom, setZoom] = useState(1)
   const [galleryVisible, setGalleryVisible] = useState(false)
@@ -287,52 +286,55 @@ export default function Certificates() {
         </h2>
         <p>Every milestone represents a new skill, a challenge overcome, and another step forward in my development journey.</p>
       </div>
-      <div className="achievement-journey" aria-label="Achievement milestones">
-        <svg className="achievement-journey-path" viewBox="0 0 1000 230" preserveAspectRatio="none" aria-hidden="true">
-          <path className="achievement-journey-line-desktop" id="achievement-journey-line" d="M125 86 L375 125 L625 102 L875 125" />
-          <path className="achievement-journey-line-mobile" d="M500 0 L350 57.5 L650 115 L350 172.5 L500 230" />
-          <circle r="4" className="achievement-journey-particle">
-            <animateMotion dur="9s" repeatCount="indefinite" rotate="auto">
-              <mpath href="#achievement-journey-line" />
-            </animateMotion>
-          </circle>
-        </svg>
-        {achievements.map(([title, organization, date, description], index) => (
-          <article
-            className={`achievement-journey-card${activeAchievement === index ? ' is-featured' : ''}${expandedAchievement === index ? ' is-expanded' : ''}`}
-            key={title}
-            style={{ '--achievement-index': index }}
-            onMouseEnter={() => setActiveAchievement(index)}
-            onFocus={() => setActiveAchievement(index)}
-          >
-            <button
-              className="achievement-journey-trigger"
-              type="button"
-              aria-expanded={expandedAchievement === index}
-              aria-controls={`achievement-details-${index}`}
-              onClick={() => {
-                setActiveAchievement(index)
-                setExpandedAchievement((current) => current === index ? -1 : index)
-              }}
+      <div className="achievement-ledger">
+        <aside className="achievement-ledger-summary">
+          <span className="achievement-ledger-kicker">RECOGNITION ARCHIVE / 2022—24</span>
+          <div className="achievement-ledger-total">
+            <strong>{String(achievements.length).padStart(2, '0')}</strong>
+            <span>milestones<br />on record</span>
+          </div>
+          <p>Competition results, technical presentations, and learning milestones.</p>
+          <span className="achievement-ledger-seal">
+            <Award size={16} aria-hidden="true" /> PERSONAL HIGHLIGHTS
+          </span>
+        </aside>
+        <ol className="achievement-ledger-list" aria-label="Achievement milestones">
+          {achievements.map(([title, organization, date, description], index) => (
+            <li
+              className={`achievement-ledger-entry${expandedAchievement === index ? ' is-expanded' : ''}`}
+              key={title}
+              style={{ '--achievement-index': index }}
             >
-              <span className="achievement-journey-topline">
-                <span>{String(index + 1).padStart(2, '0')}</span>
-                <Award size={17} aria-hidden="true" />
+              <span className="achievement-ledger-index" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
               </span>
-              <strong>{title}</strong>
-              <span className="achievement-journey-organization">{organization}</span>
-              <span className="achievement-journey-date">{date}</span>
-              <span className="achievement-journey-action">{expandedAchievement === index ? 'Hide details' : 'Explore milestone'}</span>
-            </button>
-            <div
-              className="achievement-journey-details"
-              id={`achievement-details-${index}`}
-              aria-hidden={expandedAchievement !== index}
-            >
-              <p>{description}</p>
-            </div>
-          </article>
-        ))}
+              <div className="achievement-ledger-content">
+                <button
+                  className="achievement-ledger-trigger"
+                  type="button"
+                  aria-expanded={expandedAchievement === index}
+                  aria-controls={`achievement-details-${index}`}
+                  onClick={() => setExpandedAchievement((current) => current === index ? -1 : index)}
+                >
+                  <span className="achievement-ledger-date">{date}</span>
+                  <strong>{title}</strong>
+                  <span className="achievement-ledger-organization">{organization}</span>
+                  <span className="achievement-ledger-action">
+                    {expandedAchievement === index ? 'Close note' : 'Read note'}
+                    <span aria-hidden="true">↗</span>
+                  </span>
+                </button>
+                <div
+                  className="achievement-ledger-details"
+                  id={`achievement-details-${index}`}
+                  aria-hidden={expandedAchievement !== index}
+                >
+                  <p>{description}</p>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
       <div id="certificates" className="certificate-collection">
         <div className="certificate-collection-heading">
